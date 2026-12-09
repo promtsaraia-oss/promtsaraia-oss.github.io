@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Envoi du billet</title>
+<style>
+body{margin:0;background:#1d0b22;color:#fbeff2;font:17px/1.5 system-ui,-apple-system,Arial,sans-serif;padding:32px max(5vw,16px)}
+.w{max-width:520px;margin:0 auto;display:grid;gap:14px}
+h1{font-size:24px;margin:0}
+p{margin:0;color:#c9b3cc}
+a.b{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;font-weight:700;text-decoration:none}
+.p{background:#d4f25a;color:#1d0b22}.s{border:1px solid #c9b3cc;color:#fbeff2}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Envoi du billet</h1>
+  <p id="to"></p>
+  <a class="b p" id="app">Ouvrir dans l'app Gmail</a>
+  <a class="b s" id="web">Ouvrir Gmail dans le navigateur</a>
+  <p>L'e-mail s'ouvre déjà rempli : il ne reste qu'à appuyer sur Envoyer.</p>
+</div>
+<script>
+{
+const P = new URLSearchParams(location.search);
+const to = P.get("to") || "", su = P.get("su") || "", body = P.get("body") || "";
+const e = encodeURIComponent;
+const app = `googlegmail://co?to=${e(to)}&subject=${e(su)}&body=${e(body)}`;
+const web = `https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(su)}&body=${e(body)}`;
+document.getElementById("to").textContent = to ? "Destinataire : " + to : "";
+document.getElementById("app").href = app;
+document.getElementById("web").href = web;
+const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+if (!mobile) location.replace(web); else document.getElementById("app").hidden = false;
+if (!mobile) document.getElementById("app").style.display = "none";
+}
+</script>
+</body>
+</html>

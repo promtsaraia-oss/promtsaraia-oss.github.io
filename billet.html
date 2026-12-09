@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Billet Starlight</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d0b22;--paper:#fff4e6;--ink:#2a1231;--mute:#6b4a6e;--pink:#ff5a4e;--lime:#d4f25a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fbeff2;font:16px/1.5 "DM Sans",Arial,sans-serif;padding:24px max(4vw,16px) 40px}
+.wrap{max-width:760px;margin:0 auto;display:grid;gap:22px}
+.tk{position:relative;display:grid;grid-template-columns:1fr 220px;background:var(--paper);color:var(--ink);border-radius:20px;overflow:hidden}
+.main{padding:26px 26px 24px}
+h1{font:800 clamp(38px,8vw,58px)/1 Unbounded,"Arial Black",sans-serif;margin:0 0 10px;letter-spacing:-.02em}
+.meta{color:var(--mute);font-weight:500}
+.type{font:800 clamp(18px,3.4vw,24px)/1.2 Unbounded,sans-serif;margin:22px 0 6px;color:#c23a2f}
+.tk.t .type{color:#4d6b00}
+.name{font-weight:700;font-size:22px}
+.small{color:var(--mute);font-size:15px}
+.stub{background:var(--pink);border-left:3px dashed #d9c3b0;display:grid;place-items:center;align-content:center;gap:10px;padding:18px;text-align:center;color:#1d0b22}
+.tk.t .stub{background:var(--lime)}
+.qr{background:var(--paper);padding:10px;border-radius:12px;width:170px;height:170px}
+.qr img,.qr canvas{width:150px!important;height:150px!important;display:block}
+.code{font:800 20px Unbounded,sans-serif;white-space:nowrap}
+.tip{color:#c9b3cc;font-size:15px;text-align:center}
+.err{text-align:center;font-size:18px;padding:40px 0}
+@media(max-width:560px){.tk{grid-template-columns:1fr}.stub{border-left:0;border-top:3px dashed #d9c3b0}}
+</style>
+</head>
+<body>
+<div class="wrap" id="w"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const EV = {nom: "Starlight", date: "Vendredi 18 décembre 2026", heure: "À partir de 21 h", lieu: "Le Sohimanga"};
+const P = new URLSearchParams(location.search);
+const c = (P.get("c") || "").toUpperCase(), n = (P.get("n") || "").slice(0, 80), isT = P.get("t") === "table";
+const q = Math.min(20, Math.max(1, parseInt(P.get("q")) || 1));
+const w = document.getElementById("w");
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+if (!/^R-[A-Z0-9]{5}$/.test(c)) {
+  w.append(el("p", "err", "Ce lien de billet n'est pas valide."));
+} else {
+  for (let i = 1; i <= q; i++) {
+    const code = q > 1 ? `${c}-${i}` : c;
+    const tk = el("div", "tk" + (isT ? " t" : ""));
+    const m = el("div", "main");
+    m.append(el("h1", "", EV.nom), el("div", "meta", EV.date), el("div", "meta", `${EV.heure} · ${EV.lieu}`),
+      el("div", "type", isT ? "Table 10 personnes + bouteille" : "Entrée simple"), el("div", "name", n),
+      el("div", "small", isT ? "Valable pour 10 personnes, avec pièce d'identité" : "Valable pour 1 personne, avec pièce d'identité"),
+      el("div", "small", q > 1 ? `${isT ? "Table" : "Billet"} ${i} sur ${q}` : ""));
+    const s = el("div", "stub"), qr = el("div", "qr");
+    s.append(qr, el("div", "code", code), el("div", "small", "N° de billet"));
+    tk.append(m, s); w.append(tk);
+    try { new QRCode(qr, {text: `STARLIGHT|${code}|${n}`, width: 150, height: 150, colorDark: "#1d0b22", colorLight: "#fff4e6"}); } catch { qr.hidden = true; }
+  }
+  w.append(el("p", "tip", "Présentez ce billet à l'entrée sur votre téléphone (une capture d'écran suffit). Chaque billet n'est valable qu'une seule fois : ne le partagez pas."));
+  document.title = `Billet Starlight · ${c}`;
+}
+}
+</script>
+</body>
+</html>
